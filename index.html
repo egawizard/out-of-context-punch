@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Animal Love Meter 🐾</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
 <style>
   :root {
     --cream: #FFF8F0;
@@ -549,11 +549,16 @@ function handleEnter(e) {
 }
 
 // ===== RESULT =====
+let currentLevel = null;
+let currentName = '';
+
 function showResult() {
   const name = document.getElementById('nameInput').value.trim();
   if (!name) return;
 
   const lvl = getLevel(name);
+  currentLevel = lvl;
+  currentName = name;
 
   document.getElementById('resEmoji').textContent = lvl.emoji;
   document.getElementById('resLevel').textContent = lvl.label;
@@ -590,23 +595,182 @@ function tryAgain() {
   document.getElementById('meterFill').style.width = '0';
 }
 
-// ===== SAVE IMAGE =====
-async function saveImage() {
-  const card = document.getElementById('resultInner');
-  try {
-    const canvas = await html2canvas(card, {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: '#FFF8F0',
-      logging: false
-    });
-    const link = document.createElement('a');
-    link.download = 'animal-love-result.png';
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-  } catch(e) {
-    alert('Screenshot saved! You can also take a manual screenshot. 📸');
+// ===== SAVE IMAGE — Pure Canvas Draw =====
+function saveImage() {
+  const name = document.getElementById('nameInput').value.trim() || currentName;
+  const lvl = currentLevel;
+  if (!lvl) return;
+
+  const W = 600, H = 720;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // --- Background gradient ---
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0, '#FFF8F0');
+  bgGrad.addColorStop(1, '#FFF0E8');
+  ctx.fillStyle = bgGrad;
+  roundRect(ctx, 0, 0, W, H, 32);
+  ctx.fill();
+
+  // --- Decorative top banner ---
+  const bannerGrad = ctx.createLinearGradient(0, 0, W, 0);
+  bannerGrad.addColorStop(0, lvl.color[0]);
+  bannerGrad.addColorStop(1, lvl.color[1]);
+  ctx.fillStyle = bannerGrad;
+  roundRect(ctx, 0, 0, W, 12, 0);
+  ctx.fill();
+
+  // --- Paw print decorations (bg) ---
+  ctx.save();
+  ctx.globalAlpha = 0.06;
+  ctx.font = '60px serif';
+  ctx.fillStyle = lvl.color[0];
+  const pawPositions = [[60,80],[520,120],[40,600],[540,560],[300,680],[160,660],[460,40]];
+  pawPositions.forEach(([x,y]) => ctx.fillText('🐾', x, y));
+  ctx.restore();
+
+  // --- Circular emoji badge ---
+  const cx = W / 2, emojiY = 140;
+  const circleR = 72;
+  ctx.save();
+  ctx.shadowColor = lvl.color[0] + '55';
+  ctx.shadowBlur = 24;
+  const circGrad = ctx.createRadialGradient(cx, emojiY, 0, cx, emojiY, circleR);
+  circGrad.addColorStop(0, '#ffffff');
+  circGrad.addColorStop(1, lvl.color[1] + '33');
+  ctx.fillStyle = circGrad;
+  ctx.beginPath();
+  ctx.arc(cx, emojiY, circleR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = lvl.color[0] + '66';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+
+  // Emoji
+  ctx.font = '72px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(lvl.emoji, cx, emojiY + 26);
+
+  // --- Level label ---
+  ctx.font = 'bold 15px Arial';
+  ctx.fillStyle = lvl.color[0];
+  ctx.letterSpacing = '2px';
+  ctx.textAlign = 'center';
+  ctx.fillText(lvl.label.toUpperCase(), cx, 252);
+
+  // --- Name ---
+  ctx.font = 'bold 38px Arial';
+  ctx.fillStyle = '#2D2D2D';
+  ctx.fillText(name + "'s Score", cx, 300);
+
+  // --- Tagline ---
+  ctx.font = 'italic 18px Arial';
+  ctx.fillStyle = lvl.color[0];
+  ctx.fillText('« ' + lvl.tagline + ' »', cx, 334);
+
+  // --- Meter bar background ---
+  const barX = 60, barY = 362, barW = W - 120, barH = 26;
+  ctx.fillStyle = '#E8E8E8';
+  roundRect(ctx, barX, barY, barW, barH, 13);
+  ctx.fill();
+
+  // Meter fill
+  const fillW = (lvl.pct / 100) * barW;
+  const meterGrad = ctx.createLinearGradient(barX, 0, barX + fillW, 0);
+  meterGrad.addColorStop(0, lvl.color[0]);
+  meterGrad.addColorStop(1, lvl.color[1]);
+  ctx.fillStyle = meterGrad;
+  roundRect(ctx, barX, barY, fillW, barH, 13);
+  ctx.fill();
+
+  // Meter % text inside bar
+  ctx.font = 'bold 13px Arial';
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'right';
+  ctx.fillText(lvl.pct + '%', barX + fillW - 8, barY + 18);
+
+  // --- Percentage label ---
+  ctx.font = 'bold 14px Arial';
+  ctx.fillStyle = lvl.color[0];
+  ctx.textAlign = 'center';
+  ctx.fillText(lvl.pct + '% Animal Love', cx, 410);
+
+  // --- Description box ---
+  ctx.fillStyle = 'rgba(0,0,0,0.04)';
+  roundRect(ctx, 50, 426, W - 100, 180, 18);
+  ctx.fill();
+
+  ctx.font = '15px Arial';
+  ctx.fillStyle = '#555555';
+  ctx.textAlign = 'center';
+  wrapText(ctx, lvl.desc, cx, 460, W - 140, 24);
+
+  // --- Divider ---
+  ctx.strokeStyle = lvl.color[0] + '33';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(80, 630); ctx.lineTo(W - 80, 630);
+  ctx.stroke();
+
+  // --- Watermark / footer ---
+  ctx.font = 'bold 13px Arial';
+  ctx.fillStyle = '#BBBBBB';
+  ctx.textAlign = 'center';
+  ctx.fillText('🐾  animallovetest.fun  🐾', cx, 660);
+
+  // --- Logo (top center small) ---
+  const logo = new Image();
+  logo.crossOrigin = 'anonymous';
+  logo.onload = () => {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, 680, 0, 0, Math.PI * 2); // skip circle clip for logo
+    ctx.restore();
+    // Draw logo small at bottom right
+    ctx.drawImage(logo, W - 90, 640, 52, 52);
+    downloadCanvas(canvas);
+  };
+  logo.onerror = () => downloadCanvas(canvas);
+  logo.src = 'https://files.catbox.moe/5cu5nv.png';
+}
+
+function downloadCanvas(canvas) {
+  const link = document.createElement('a');
+  link.download = 'animal-love-result.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function wrapText(ctx, text, x, y, maxW, lineH) {
+  const words = text.split(' ');
+  let line = '';
+  let cy = y;
+  for (let i = 0; i < words.length; i++) {
+    const test = line + words[i] + ' ';
+    if (ctx.measureText(test).width > maxW && i > 0) {
+      ctx.fillText(line, x, cy);
+      line = words[i] + ' ';
+      cy += lineH;
+    } else { line = test; }
   }
+  ctx.fillText(line, x, cy);
 }
 
 // ===== CONFETTI =====
