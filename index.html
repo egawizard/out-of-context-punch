@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animal Love Meter 🐾</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --cream: #FFF8F0;
+    --warm: #FF6B6B;
+    --soft-green: #6BCB77;
+    --sky: #4D96FF;
+    --gold: #FFD166;
+    --purple: #C77DFF;
+    --dark: #2D2D2D;
+    --card-bg: #FFFFFF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Floating paw prints background */
+  .bg-decor {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .paw {
+    position: absolute;
+    font-size: 2rem;
+    opacity: 0.07;
+    animation: floatPaw linear infinite;
+  }
+
+  @keyframes floatPaw {
+    0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.07; }
+    90% { opacity: 0.07; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ===== LAYOUT ===== */
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+    animation: slideDown 0.6s ease both;
+  }
+  .header img.logo {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));
+    animation: bounce 2s ease infinite;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.4rem;
+    color: var(--dark);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .header h1 span { color: var(--warm); }
+  .header p {
+    font-size: 0.95rem;
+    color: #888;
+    font-weight: 600;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== CARD ===== */
+  .card {
+    background: var(--card-bg);
+    border-radius: 28px;
+    padding: 32px 28px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== STEP 1: FOLLOW ===== */
+  #step-follow h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.6rem;
+    color: var(--dark);
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  #step-follow p {
+    color: #777;
+    font-size: 0.92rem;
+    text-align: center;
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .fb-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    background: #1877F2;
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 20px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+    margin-bottom: 14px;
+  }
+  .fb-btn:hover { background: #0d65d8; transform: translateY(-2px); }
+
+  .confirm-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f4f4f4;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .confirm-row input[type="checkbox"] {
+    width: 20px; height: 20px; accent-color: var(--soft-green);
+    cursor: pointer; flex-shrink: 0;
+  }
+  .confirm-row label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #555;
+    cursor: pointer;
+  }
+
+  .next-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--warm), #ff9a3c);
+    color: #fff;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    border: none;
+    border-radius: 16px;
+    padding: 15px;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.2s;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .next-btn.active { opacity: 1; pointer-events: all; }
+  .next-btn.active:hover { transform: translateY(-2px); }
+
+  /* ===== STEP 2: NAME ===== */
+  #step-name { display: none; }
+  #step-name h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.6rem;
+    color: var(--dark);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  #step-name p {
+    color: #888;
+    font-size: 0.9rem;
+    text-align: center;
+    margin-bottom: 22px;
+  }
+  .name-input {
+    width: 100%;
+    background: #f8f8f8;
+    border: 2px solid #eee;
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--dark);
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 18px;
+  }
+  .name-input:focus { border-color: var(--warm); }
+  .name-input::placeholder { color: #ccc; font-weight: 600; }
+
+  /* ===== STEP 3: RESULT ===== */
+  #step-result { display: none; }
+
+  /* Result card (saveable) */
+  .result-card {
+    border-radius: 22px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  .result-inner {
+    padding: 28px 22px 22px;
+    text-align: center;
+    background: linear-gradient(160deg, #fff8f0 0%, #fff 100%);
+    position: relative;
+  }
+
+  .result-emoji {
+    font-size: 4.5rem;
+    display: block;
+    margin-bottom: 4px;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+  }
+  @keyframes popIn {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .result-level {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+    animation: fadeUp 0.5s ease 0.15s both;
+  }
+  .result-name {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    color: var(--dark);
+    margin-bottom: 2px;
+    animation: fadeUp 0.5s ease 0.2s both;
+  }
+  .result-tagline {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.15rem;
+    margin-bottom: 14px;
+    animation: fadeUp 0.5s ease 0.25s both;
+  }
+
+  /* Meter bar */
+  .meter-wrap {
+    background: #f0f0f0;
+    border-radius: 50px;
+    height: 22px;
+    overflow: hidden;
+    margin-bottom: 8px;
+    animation: fadeUp 0.5s ease 0.3s both;
+  }
+  .meter-fill {
+    height: 100%;
+    border-radius: 50px;
+    transition: width 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+    width: 0;
+    position: relative;
+    display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 8px;
+  }
+  .meter-fill::after {
+    content: attr(data-pct);
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.9);
+  }
+  .meter-label {
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: #aaa;
+    text-align: right;
+    margin-bottom: 16px;
+    animation: fadeUp 0.5s ease 0.35s both;
+  }
+
+  .result-desc {
+    font-size: 0.9rem;
+    color: #666;
+    line-height: 1.65;
+    background: rgba(0,0,0,0.03);
+    border-radius: 14px;
+    padding: 14px;
+    animation: fadeUp 0.5s ease 0.4s both;
+    margin-bottom: 10px;
+  }
+
+  /* Watermark */
+  .wm {
+    font-size: 0.7rem;
+    color: #ccc;
+    font-weight: 700;
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  /* Action buttons */
+  .action-row {
+    display: flex;
+    gap: 12px;
+  }
+  .save-btn, .retry-btn {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .save-btn { background: linear-gradient(135deg, var(--soft-green), #4dba5a); color: #fff; }
+  .retry-btn { background: #f0f0f0; color: #666; }
+  .save-btn:hover, .retry-btn:hover { transform: translateY(-2px); }
+
+  .saving-hint {
+    font-size: 0.8rem;
+    color: #aaa;
+    text-align: center;
+    margin-top: 10px;
+    font-weight: 600;
+  }
+
+  /* Confetti */
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* Utility */
+  .hidden { display: none !important; }
+  .step { transition: opacity 0.3s; }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="bg-decor" id="bgDecor"></div>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <img src="https://files.catbox.moe/5cu5nv.png" alt="Logo" class="logo">
+    <h1>Animal Love <span>Meter</span> 🐾</h1>
+    <p>Discover how much you love animals!</p>
+  </div>
+
+  <!-- CARD -->
+  <div class="card">
+
+    <!-- STEP 1: Follow -->
+    <div id="step-follow" class="step">
+      <h2>🐾 Join the Fun!</h2>
+      <p>Before we reveal your Animal Love Score, you need to follow our Facebook page first! It's free and takes just 2 seconds. 🎉</p>
+      <a class="fb-btn" href="https://www.facebook.com/profile.php?id=61587787172099" target="_blank">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        Follow Our Facebook Page
+      </a>
+      <div class="confirm-row" onclick="toggleCheck()">
+        <input type="checkbox" id="followCheck" onchange="updateNextBtn()">
+        <label for="followCheck">✅ Yes, I already followed the page!</label>
+      </div>
+      <button class="next-btn" id="nextBtn1" onclick="goToStep2()">Let's Start! 🚀</button>
+    </div>
+
+    <!-- STEP 2: Name Input -->
+    <div id="step-name" class="step">
+      <h2>What's your name? 😄</h2>
+      <p>Enter your name and we'll reveal how much you love animals!</p>
+      <input type="text" class="name-input" id="nameInput" placeholder="e.g. Sarah..." maxlength="30" oninput="updateStartBtn()" onkeydown="handleEnter(event)">
+      <button class="next-btn active" id="startBtn" onclick="showResult()" style="opacity:0.5;pointer-events:none;">
+        Reveal My Score! 🎲
+      </button>
+    </div>
+
+    <!-- STEP 3: Result -->
+    <div id="step-result" class="step">
+      <div class="result-card" id="resultCard">
+        <div class="result-inner" id="resultInner">
+          <span class="result-emoji" id="resEmoji">🐾</span>
+          <div class="result-level" id="resLevel">LEVEL</div>
+          <div class="result-name" id="resName">Name</div>
+          <div class="result-tagline" id="resTagline">tagline</div>
+          <div class="meter-wrap">
+            <div class="meter-fill" id="meterFill" data-pct="0%"></div>
+          </div>
+          <div class="meter-label" id="meterLabel">0% Animal Love</div>
+          <div class="result-desc" id="resDesc">description</div>
+          <div class="wm">animallovetest.fun 🐾</div>
+        </div>
+      </div>
+      <div class="action-row">
+        <button class="save-btn" onclick="saveImage()">📥 Save Image</button>
+        <button class="retry-btn" onclick="tryAgain()">🔄 Try Again</button>
+      </div>
+      <div class="saving-hint">Save & share your result with friends! 🐾</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ===== BG PAWS =====
+const paws = ['🐾','🐾','🐾','🐾','🐾','🐾'];
+const bg = document.getElementById('bgDecor');
+for (let i = 0; i < 18; i++) {
+  const el = document.createElement('div');
+  el.className = 'paw';
+  el.textContent = paws[Math.floor(Math.random() * paws.length)];
+  el.style.left = Math.random() * 100 + 'vw';
+  el.style.animationDuration = (10 + Math.random() * 20) + 's';
+  el.style.animationDelay = (Math.random() * 20) + 's';
+  el.style.fontSize = (1.2 + Math.random() * 2) + 'rem';
+  bg.appendChild(el);
+}
+
+// ===== LEVELS =====
+const levels = [
+  {
+    min: 0, max: 14,
+    pct: Math.floor(Math.random() * 8) + 5,
+    label: "Level 1 — The Avoider",
+    emoji: "😬",
+    tagline: "Animals... what are those?",
+    color: ["#b0b0b0","#d0d0d0"],
+    desc: "You and animals haven't really bonded yet — and that's okay! You might prefer watching animal videos from a safe distance. Maybe one day a fluffy creature will change your mind! 🐾"
+  },
+  {
+    min: 15, max: 29,
+    pct: Math.floor(Math.random() * 10) + 15,
+    label: "Level 2 — The Curious One",
+    emoji: "🤔",
+    tagline: "Hmm, animals are... interesting.",
+    color: ["#f6a623","#f7c948"],
+    desc: "You're starting to notice animals! You might wave at a dog in the park or smile at a cat video. The animal lover in you is slowly waking up. 🌱"
+  },
+  {
+    min: 30, max: 44,
+    pct: Math.floor(Math.random() * 10) + 30,
+    label: "Level 3 — The Casual Fan",
+    emoji: "😊",
+    tagline: "I like animals — from a distance!",
+    color: ["#4D96FF","#7fbfff"],
+    desc: "You genuinely enjoy animals but prefer to admire them without too much commitment. You'd totally stop to pet a dog — but only if it comes to you first! 🐕"
+  },
+  {
+    min: 45, max: 59,
+    pct: Math.floor(Math.random() * 10) + 45,
+    label: "Level 4 — The Animal Friend",
+    emoji: "🤗",
+    tagline: "Animals sense the love in you!",
+    color: ["#6BCB77","#42d458"],
+    desc: "Animals love being around you — and the feeling is mutual! You always stop to greet the neighborhood cat, and pets feel instantly comfortable with you. You're a true animal friend! 🌿"
+  },
+  {
+    min: 60, max: 74,
+    pct: Math.floor(Math.random() * 10) + 60,
+    label: "Level 5 — The Animal Lover",
+    emoji: "😍",
+    tagline: "Your heart melts for every creature!",
+    color: ["#FF6B6B","#ff9a5e"],
+    desc: "Your love for animals is real and deep. You'd cross the street to pet a stranger's dog, save a stray without hesitation, and your camera roll is 90% animal photos. A true softie! 🐾❤️"
+  },
+  {
+    min: 75, max: 89,
+    pct: Math.floor(Math.random() * 10) + 75,
+    label: "Level 6 — The Animal Guardian",
+    emoji: "🦁",
+    tagline: "You were born to protect them!",
+    color: ["#C77DFF","#9b50f0"],
+    desc: "You go beyond just loving animals — you protect, rescue, and advocate for them. You can't pass a shelter without wanting to adopt everyone inside. Animals are your family! 🛡️🐾"
+  },
+  {
+    min: 90, max: 100,
+    pct: Math.floor(Math.random() * 8) + 92,
+    label: "Level 7 — The Animal Soul",
+    emoji: "✨",
+    tagline: "You ARE the spirit of every animal!",
+    color: ["#FFD166","#ff9a3c"],
+    desc: "LEGENDARY! Your connection with animals is on another level. You speak their language, feel their emotions, and your soul is one with every living creature on Earth. Animals aren't just pets — they're your entire universe! 🌍🐾✨"
+  }
+];
+
+function getLevel(seed) {
+  // Pseudo-random but deterministic based on name
+  let hash = 0;
+  for (let c of seed) hash = (hash * 31 + c.charCodeAt(0)) & 0xffffffff;
+  const pct = Math.abs(hash) % 101;
+  return levels.find(l => pct >= l.min && pct <= l.max) || levels[Math.floor(Math.random() * levels.length)];
+}
+
+// ===== FOLLOW STEP =====
+function toggleCheck() {
+  const cb = document.getElementById('followCheck');
+  cb.checked = !cb.checked;
+  updateNextBtn();
+}
+function updateNextBtn() {
+  const btn = document.getElementById('nextBtn1');
+  const checked = document.getElementById('followCheck').checked;
+  btn.classList.toggle('active', checked);
+}
+function goToStep2() {
+  if (!document.getElementById('followCheck').checked) return;
+  document.getElementById('step-follow').style.display = 'none';
+  document.getElementById('step-name').style.display = 'block';
+  document.getElementById('nameInput').focus();
+}
+
+// ===== NAME STEP =====
+function updateStartBtn() {
+  const btn = document.getElementById('startBtn');
+  const val = document.getElementById('nameInput').value.trim();
+  btn.style.opacity = val.length > 0 ? '1' : '0.5';
+  btn.style.pointerEvents = val.length > 0 ? 'all' : 'none';
+}
+function handleEnter(e) {
+  if (e.key === 'Enter') showResult();
+}
+
+// ===== RESULT =====
+function showResult() {
+  const name = document.getElementById('nameInput').value.trim();
+  if (!name) return;
+
+  const lvl = getLevel(name);
+
+  document.getElementById('resEmoji').textContent = lvl.emoji;
+  document.getElementById('resLevel').textContent = lvl.label;
+  document.getElementById('resLevel').style.color = lvl.color[0];
+  document.getElementById('resName').textContent = name + "'s Score";
+  document.getElementById('resTagline').textContent = '«' + lvl.tagline + '»';
+  document.getElementById('resTagline').style.color = lvl.color[0];
+  document.getElementById('resDesc').textContent = lvl.desc;
+
+  const fill = document.getElementById('meterFill');
+  fill.style.background = `linear-gradient(90deg, ${lvl.color[0]}, ${lvl.color[1]})`;
+  fill.setAttribute('data-pct', lvl.pct + '%');
+  document.getElementById('meterLabel').textContent = lvl.pct + '% Animal Love';
+  document.getElementById('meterLabel').style.color = lvl.color[0];
+
+  // Result card border
+  document.getElementById('resultCard').style.border = `3px solid ${lvl.color[0]}33`;
+
+  document.getElementById('step-name').style.display = 'none';
+  document.getElementById('step-result').style.display = 'block';
+
+  // Animate bar
+  setTimeout(() => { fill.style.width = lvl.pct + '%'; }, 100);
+
+  launchConfetti(lvl.color);
+}
+
+function tryAgain() {
+  document.getElementById('step-result').style.display = 'none';
+  document.getElementById('step-name').style.display = 'block';
+  document.getElementById('nameInput').value = '';
+  updateStartBtn();
+  // Reset bar
+  document.getElementById('meterFill').style.width = '0';
+}
+
+// ===== SAVE IMAGE =====
+async function saveImage() {
+  const card = document.getElementById('resultInner');
+  try {
+    const canvas = await html2canvas(card, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#FFF8F0',
+      logging: false
+    });
+    const link = document.createElement('a');
+    link.download = 'animal-love-result.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch(e) {
+    alert('Screenshot saved! You can also take a manual screenshot. 📸');
+  }
+}
+
+// ===== CONFETTI =====
+function launchConfetti(colors) {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const particles = [];
+  const allColors = [...colors, '#FFD166', '#6BCB77', '#4D96FF', '#FF6B6B', '#C77DFF'];
+  for (let i = 0; i < 100; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: -10,
+      r: Math.random() * 8 + 3,
+      color: allColors[Math.floor(Math.random() * allColors.length)],
+      vx: (Math.random() - 0.5) * 4,
+      vy: Math.random() * 3 + 2,
+      rot: Math.random() * 360,
+      rotV: (Math.random() - 0.5) * 6,
+      shape: Math.random() > 0.5 ? 'circle' : 'rect'
+    });
+  }
+
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0, 1 - frame / 120);
+      if (p.shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+      }
+      ctx.restore();
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.rotV;
+      p.vy += 0.05;
+    });
+    frame++;
+    if (frame < 130) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  draw();
+}
+</script>
+</body>
+</html>
