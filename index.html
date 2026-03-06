@@ -385,9 +385,9 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
         Follow Our Facebook Page
       </a>
-      <div class="confirm-row" onclick="toggleCheck()">
+      <div class="confirm-row" onclick="handleRowClick(event)">
         <input type="checkbox" id="followCheck" onchange="updateNextBtn()">
-        <label for="followCheck">✅ Yes, I already followed the page!</label>
+        <label for="followCheck" onclick="event.stopPropagation()">✅ Yes, I already followed the page!</label>
       </div>
       <button class="next-btn" id="nextBtn1" onclick="goToStep2()">Let's Start! 🚀</button>
     </div>
@@ -519,7 +519,8 @@ function getLevel(seed) {
 }
 
 // ===== FOLLOW STEP =====
-function toggleCheck() {
+function handleRowClick(e) {
+  if (e.target.tagName === 'INPUT') return;
   const cb = document.getElementById('followCheck');
   cb.checked = !cb.checked;
   updateNextBtn();
